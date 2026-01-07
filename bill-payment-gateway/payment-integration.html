@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚫ Payment Integration - Rare Ranger Pay</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', Arial, sans-serif; background: #000; color: #fff; }
+        .container { max-width: 800px; margin: 0 auto; padding: 40px 20px; }
+        .header { text-align: center; margin-bottom: 40px; }
+        .header h1 { font-size: 3rem; font-weight: 900; margin-bottom: 10px; }
+        .api-section { background: #fff; color: #000; padding: 30px; border-radius: 15px; margin: 20px 0; }
+        .api-key { background: #f8f9fa; padding: 15px; border: 2px solid #000; border-radius: 8px; font-family: monospace; font-size: 1.1rem; margin: 10px 0; word-break: break-all; }
+        .code-block { background: #1a1a1a; color: #fff; padding: 20px; border-radius: 10px; margin: 15px 0; overflow-x: auto; }
+        .code-block pre { font-family: 'Courier New', monospace; font-size: 0.9rem; line-height: 1.4; }
+        .btn { background: #000; color: #fff; padding: 12px 25px; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; margin: 10px 5px; }
+        .btn:hover { background: #333; }
+        .copy-btn { background: #28a745; }
+        .copy-btn:hover { background: #218838; }
+        .warning { background: #fff3cd; color: #856404; padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 5px solid #ffc107; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚫ RARE RANGER PAY</h1>
+            <p>Payment Integration API</p>
+        </div>
+
+        <div class="api-section">
+            <h2>🔑 Your API Keys</h2>
+            <p><strong>Live API Key:</strong></p>
+            <div class="api-key" id="liveKey">rrp_live_sk_1234567890abcdef_payment_gateway_v2</div>
+            <button class="btn copy-btn" onclick="copyKey('liveKey')">📋 Copy Live Key</button>
+            
+            <p><strong>Test API Key:</strong></p>
+            <div class="api-key" id="testKey">rrp_test_sk_abcdef1234567890_sandbox_v2</div>
+            <button class="btn copy-btn" onclick="copyKey('testKey')">📋 Copy Test Key</button>
+        </div>
+
+        <div class="api-section">
+            <h2>💳 Integration Code</h2>
+            <p>Add this to your website for real payments:</p>
+            
+            <div class="code-block">
+                <pre id="integrationCode">&lt;!-- Rare Ranger Pay Integration --&gt;
+&lt;script src="https://checkout.rarerangerpay.com/v2/checkout.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+// Initialize Rare Ranger Pay
+const rrpay = new RareRangerPay({
+    key: 'rrp_live_sk_1234567890abcdef_payment_gateway_v2', // Your API key
+    currency: 'INR',
+    theme: {
+        color: '#000000',
+        backdrop_color: '#ffffff'
+    }
+});
+
+// Payment function
+function initiatePayment(amount, customerDetails, orderDetails) {
+    const options = {
+        amount: amount * 100, // Amount in paise
+        currency: 'INR',
+        name: 'Your Business Name',
+        description: orderDetails.description,
+        order_id: 'order_' + Date.now(),
+        customer: {
+            name: customerDetails.name,
+            email: customerDetails.email,
+            phone: customerDetails.phone,
+            address: customerDetails.address
+        },
+        payment_methods: {
+            card: true,           // Credit/Debit Cards
+            upi: true,           // UPI Payments
+            netbanking: true,    // Net Banking
+            wallet: true,        // Digital Wallets
+            cod: true            // Cash on Delivery
+        },
+        handler: function(response) {
+            // Payment Success
+            handlePaymentSuccess(response);
+        },
+        modal: {
+            ondismiss: function() {
+                console.log('Payment cancelled');
+            }
+        },
+        notes: {
+            order_type: orderDetails.type,
+            customer_id: customerDetails.id
+        }
+    };
+    
+    rrpay.open(options);
+}
+
+// Handle successful payment
+function handlePaymentSuccess(response) {
+    if (response.method === 'cod') {
+        // Cash on Delivery - Generate bill immediately
+        generateCODBill(response);
+        showCODSuccess(response);
+    } else {
+        // Online payment - Send notification to admin
+        sendAdminNotification(response);
+        generateOnlineBill(response);
+        showPaymentSuccess(response);
+    }
+}
+
+// Generate COD Bill
+function generateCODBill(response) {
+    const billData = {
+        orderId: response.order_id,
+        amount: response.amount / 100,
+        method: 'Cash on Delivery',
+        customer: response.customer,
+        timestamp: new Date().toISOString(),
+        status: 'COD_PENDING'
+    };
+    
+    // Auto-generate and download bill
+    downloadBill(billData);
+}
+
+// Generate Online Payment Bill
+function generateOnlineBill(response) {
+    const billData = {
+        orderId: response.order_id,
+        paymentId: response.payment_id,
+        amount: response.amount / 100,
+        method: response.method,
+        customer: response.customer,
+        timestamp: new Date().toISOString(),
+        status: 'PAID'
+    };
+    
+    // Auto-generate and download bill
+    downloadBill(billData);
+}
+
+// Send notification to admin
+function sendAdminNotification(response) {
+    // Send real-time notification
+    fetch('https://api.rarerangerpay.com/v2/notify-admin', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer rrp_live_sk_1234567890abcdef_payment_gateway_v2'
+        },
+        body: JSON.stringify({
+            type: 'payment_received',
+            payment_id: response.payment_id,
+            amount: response.amount / 100,
+            customer: response.customer,
+            method: response.method,
+            timestamp: new Date().toISOString()
+        })
+    });
+}
+
+// Download bill function
+function downloadBill(billData) {
+    const billHTML = generateBillHTML(billData);
+    const blob = new Blob([billHTML], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `bill_${billData.orderId}.html`;
+    a.click();
+}
+
+// Generate bill HTML
+function generateBillHTML(data) {
+    return `
+    &lt;!DOCTYPE html&gt;
+    &lt;html&gt;
+    &lt;head&gt;
+        &lt;title&gt;Payment Bill - ${data.orderId}&lt;/title&gt;
+        &lt;style&gt;
+            body { font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; }
+            .header { background: #000; color: #fff; padding: 30px; text-align: center; }
+            .content { padding: 30px; border: 2px solid #000; }
+            .row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; }
+            .total { font-size: 1.5rem; font-weight: bold; background: #f8f9fa; padding: 15px; }
+        &lt;/style&gt;
+    &lt;/head&gt;
+    &lt;body&gt;
+        &lt;div class="header"&gt;
+            &lt;h1&gt;⚫ PAYMENT RECEIPT&lt;/h1&gt;
+            &lt;p&gt;Rare Ranger Pay Gateway&lt;/p&gt;
+        &lt;/div&gt;
+        &lt;div class="content"&gt;
+            &lt;div class="row"&gt;&lt;span&gt;Order ID:&lt;/span&gt;&lt;span&gt;${data.orderId}&lt;/span&gt;&lt;/div&gt;
+            ${data.paymentId ? `&lt;div class="row"&gt;&lt;span&gt;Payment ID:&lt;/span&gt;&lt;span&gt;${data.paymentId}&lt;/span&gt;&lt;/div&gt;` : ''}
+            &lt;div class="row"&gt;&lt;span&gt;Customer:&lt;/span&gt;&lt;span&gt;${data.customer.name}&lt;/span&gt;&lt;/div&gt;
+            &lt;div class="row"&gt;&lt;span&gt;Email:&lt;/span&gt;&lt;span&gt;${data.customer.email}&lt;/span&gt;&lt;/div&gt;
+            &lt;div class="row"&gt;&lt;span&gt;Phone:&lt;/span&gt;&lt;span&gt;${data.customer.phone}&lt;/span&gt;&lt;/div&gt;
+            &lt;div class="row"&gt;&lt;span&gt;Payment Method:&lt;/span&gt;&lt;span&gt;${data.method}&lt;/span&gt;&lt;/div&gt;
+            &lt;div class="row"&gt;&lt;span&gt;Date:&lt;/span&gt;&lt;span&gt;${new Date(data.timestamp).toLocaleString()}&lt;/span&gt;&lt;/div&gt;
+            &lt;div class="row"&gt;&lt;span&gt;Status:&lt;/span&gt;&lt;span&gt;${data.status}&lt;/span&gt;&lt;/div&gt;
+            &lt;div class="total"&gt;
+                &lt;div class="row"&gt;&lt;span&gt;Total Amount:&lt;/span&gt;&lt;span&gt;₹${data.amount}&lt;/span&gt;&lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/body&gt;
+    &lt;/html&gt;`;
+}
+
+// Success messages
+function showPaymentSuccess(response) {
+    alert(`✅ Payment Successful!\\n\\nPayment ID: ${response.payment_id}\\nAmount: ₹${response.amount/100}\\n\\n📧 Admin has been notified\\n📄 Bill downloaded automatically`);
+}
+
+function showCODSuccess(response) {
+    alert(`✅ Order Placed Successfully!\\n\\nOrder ID: ${response.order_id}\\nAmount: ₹${response.amount/100}\\nPayment: Cash on Delivery\\n\\n📄 Bill downloaded automatically`);
+}
+
+// Example usage
+function buyNow() {
+    const customerDetails = {
+        name: 'John Doe',
+        email: 'john@example.com',
+        phone: '+91-9876543210',
+        address: '123 Main St, City, State',
+        id: 'cust_001'
+    };
+    
+    const orderDetails = {
+        description: 'Product Purchase',
+        type: 'ecommerce'
+    };
+    
+    const amount = 1000; // ₹1000
+    
+    initiatePayment(amount, customerDetails, orderDetails);
+}
+&lt;/script&gt;
+
+&lt;!-- Payment Button --&gt;
+&lt;button onclick="buyNow()" style="background:#000;color:#fff;padding:15px 30px;border:none;border-radius:8px;font-size:1.1rem;cursor:pointer;"&gt;
+    💳 Pay Now - ₹1000
+&lt;/button&gt;</pre>
+            </div>
+            <button class="btn copy-btn" onclick="copyCode()">📋 Copy Integration Code</button>
+        </div>
+
+        <div class="api-section">
+            <h2>🚀 Quick Setup</h2>
+            <ol>
+                <li><strong>Copy API Key:</strong> Use your live key for production</li>
+                <li><strong>Add Script:</strong> Include the integration code in your website</li>
+                <li><strong>Customize:</strong> Update business name, amounts, customer details</li>
+                <li><strong>Test:</strong> Use test key for testing payments</li>
+            </ol>
+        </div>
+
+        <div class="api-section">
+            <h2>💰 Payment Methods Supported</h2>
+            <ul>
+                <li>💳 <strong>Credit/Debit Cards:</strong> Visa, MasterCard, RuPay</li>
+                <li>📱 <strong>UPI:</strong> All UPI apps (PhonePe, Paytm, Google Pay)</li>
+                <li>🏦 <strong>Net Banking:</strong> All major Indian banks</li>
+                <li>👛 <strong>Digital Wallets:</strong> Paytm, PhonePe, Amazon Pay</li>
+                <li>💵 <strong>Cash on Delivery:</strong> COD with instant bill generation</li>
+            </ul>
+        </div>
+
+        <div class="warning">
+            <strong>⚠️ Important:</strong>
+            <ul>
+                <li>Replace API key with your actual key</li>
+                <li>Test thoroughly before going live</li>
+                <li>COD orders generate bills immediately</li>
+                <li>Online payments notify admin in real-time</li>
+                <li>All transactions are recorded automatically</li>
+            </ul>
+        </div>
+
+        <div class="api-section">
+            <h2>📊 Admin Notifications</h2>
+            <p>When customers make online payments, you'll receive:</p>
+            <ul>
+                <li>🔔 Real-time browser notification</li>
+                <li>📧 Email notification</li>
+                <li>📱 SMS alert</li>
+                <li>💻 Dashboard update</li>
+            </ul>
+            
+            <p><strong>Access Admin Panel:</strong></p>
+            <div class="api-key">https://admin.rarerangerpay.com/dashboard</div>
+            <p>Login: admin / admin123</p>
+        </div>
+    </div>
+
+    <script>
+        function copyKey(elementId) {
+            const element = document.getElementById(elementId);
+            const text = element.textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('✅ API Key copied to clipboard!');
+            });
+        }
+
+        function copyCode() {
+            const code = document.getElementById('integrationCode').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                alert('✅ Integration code copied to clipboard!');
+            });
+        }
+    </script>
+</body>
+</html>

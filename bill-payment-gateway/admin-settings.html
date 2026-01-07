@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚫ Admin Settings - Rare Ranger Pay</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Inter', Arial, sans-serif; 
+            background: linear-gradient(135deg, #f8fbff 0%, #e6f3ff 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #0066cc 0%, #004499 100%);
+            color: #fff;
+            padding: 20px 0;
+            box-shadow: 0 4px 20px rgba(0,102,204,0.3);
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.5rem;
+            font-weight: 900;
+        }
+        
+        .nav-menu {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+        
+        .nav-link {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+        }
+        
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #0066cc;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .page-subtitle {
+            color: #666;
+            font-size: 1.2rem;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .settings-grid {
+            display: grid;
+            gap: 30px;
+        }
+        
+        .settings-section {
+            background: #fff;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            border: 2px solid #f0f0f0;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0066cc;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            background: #fff;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #0066cc;
+            background: #f8fbff;
+            box-shadow: 0 4px 15px rgba(0,102,204,0.1);
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            font-size: 1rem;
+            font-weight: 500;
+            background: #fff;
+            cursor: pointer;
+        }
+        
+        .form-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            accent-color: #0066cc;
+        }
+        
+        .save-btn {
+            background: linear-gradient(135deg, #0066cc 0%, #004499 100%);
+            color: #fff;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+        
+        .save-btn:hover {
+            background: linear-gradient(135deg, #004499 0%, #0066cc 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,102,204,0.3);
+        }
+        
+        .success-message {
+            background: #e6ffe6;
+            color: #00cc66;
+            padding: 15px 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            font-weight: 600;
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .nav-menu {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .settings-section {
+                padding: 30px 20px;
+            }
+            
+            .page-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <script src="auth.js"></script>
+    
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span>⚫</span>
+                <span>Rare Ranger Pay Admin</span>
+            </div>
+            <nav class="nav-menu">
+                <a href="admin-dashboard.html" class="nav-link">📊 Dashboard</a>
+                <a href="admin-transactions.html" class="nav-link">💳 Transactions</a>
+                <a href="admin-users.html" class="nav-link">👥 Users</a>
+                <a href="admin-settings.html" class="nav-link active">⚙️ Settings</a>
+                <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+            </nav>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h1 class="page-title">⚙️ System Settings</h1>
+        <p class="page-subtitle">Configure payment gateway settings and preferences</p>
+        
+        <div class="settings-grid">
+            <!-- Payment Settings -->
+            <div class="settings-section">
+                <h2 class="section-title">💳 Payment Configuration</h2>
+                
+                <div class="form-group">
+                    <label class="form-label">Merchant Name</label>
+                    <input type="text" class="form-input" id="merchantName" value="Rare Ranger Pay" placeholder="Enter merchant name">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">UPI ID</label>
+                    <input type="text" class="form-input" id="upiId" value="merchant@paytm" placeholder="Enter UPI ID">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Minimum Transaction Amount (₹)</label>
+                    <input type="number" class="form-input" id="minAmount" value="10" placeholder="Enter minimum amount">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Maximum Transaction Amount (₹)</label>
+                    <input type="number" class="form-input" id="maxAmount" value="100000" placeholder="Enter maximum amount">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Payment Methods</label>
+                    <div class="form-checkbox">
+                        <input type="checkbox" class="checkbox" id="upiEnabled" checked>
+                        <label for="upiEnabled">UPI Payments</label>
+                    </div>
+                    <div class="form-checkbox">
+                        <input type="checkbox" class="checkbox" id="cardEnabled" checked>
+                        <label for="cardEnabled">Card Payments</label>
+                    </div>
+                    <div class="form-checkbox">
+                        <input type="checkbox" class="checkbox" id="walletEnabled" checked>
+                        <label for="walletEnabled">Digital Wallets</label>
+                    </div>
+                    <div class="form-checkbox">
+                        <input type="checkbox" class="checkbox" id="codEnabled" checked>
+                        <label for="codEnabled">Cash on Delivery</label>
+                    </div>
+                </div>
+                
+                <button class="save-btn" onclick="savePaymentSettings()">💾 Save Payment Settings</button>
+                <div class="success-message" id="paymentSuccess">✅ Payment settings saved successfully!</div>
+            </div>
+            
+            <!-- Security Settings -->
+            <div class="settings-section">
+                <h2 class="section-title">🔒 Security Configuration</h2>
+                
+                <div class="form-group">
+                    <label class="form-label">Session Timeout (minutes)</label>
+                    <select class="form-select" id="sessionTimeout">
+                        <option value="15">15 minutes</option>
+                        <option value="30" selected>30 minutes</option>
+                        <option value="60">1 hour</option>
+                        <option value="120">2 hours</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Auto-approve Transactions</label>
+                    <div class="form-checkbox">
+                        <input type="checkbox" class="checkbox" id="autoApproveUPI">
+                        <label for="autoApproveUPI">Auto-approve UPI payments</label>
+                    </div>
+                    <div class="form-checkbox">
+                        <input type="checkbox" class="checkbox" id="autoApproveCard">
+                        <label for="autoApproveCard">Auto-approve Card payments</label>
+                    </div>
+                    <div class="form-checkbox">
+                        <input type="checkbox" class="checkbox" id="autoApproveWallet">
+                        <label for="autoApproveWallet">Auto-approve Wallet payments</label>
+                    </div>
+                </div>
+                
+                <button class="save-btn" onclick="saveSecuritySettings()">🔐 Save Security Settings</button>
+                <div class="success-message" id="securitySuccess">✅ Security settings saved successfully!</div>
+            </div>
+            
+            <!-- Notification Settings -->
+            <div class="settings-section">
+                <h2 class="section-title">🔔 Notification Preferences</h2>
+                
+                <div class="form-group">
+                    <label class="form-label">Email Notifications</label>
+                    <input type="email" class="form-input" id="notificationEmail" value="admin@rarerangerpay.com" placeholder="Enter notification email">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Notification Types</label>
+                    <div class="form-checkbox">
+                        <input type="checkbox" class="checkbox" id="newTransactionNotif" checked>
+                        <label for="newTransactionNotif">New transaction alerts</label>
+                    </div>
+                    <div class="form-checkbox">
+                        <input type="checkbox" class="checkbox" id="failedTransactionNotif" checked>
+                        <label for="failedTransactionNotif">Failed transaction alerts</label>
+                    </div>
+                    <div class="form-checkbox">
+                        <input type="checkbox" class="checkbox" id="dailyReportNotif" checked>
+                        <label for="dailyReportNotif">Daily summary reports</label>
+                    </div>
+                </div>
+                
+                <button class="save-btn" onclick="saveNotificationSettings()">📧 Save Notification Settings</button>
+                <div class="success-message" id="notificationSuccess">✅ Notification settings saved successfully!</div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Require authentication
+        requireAuth('admin-settings.html');
+        
+        function savePaymentSettings() {
+            const settings = {
+                merchantName: document.getElementById('merchantName').value,
+                upiId: document.getElementById('upiId').value,
+                minAmount: document.getElementById('minAmount').value,
+                maxAmount: document.getElementById('maxAmount').value,
+                upiEnabled: document.getElementById('upiEnabled').checked,
+                cardEnabled: document.getElementById('cardEnabled').checked,
+                walletEnabled: document.getElementById('walletEnabled').checked,
+                codEnabled: document.getElementById('codEnabled').checked
+            };
+            
+            // Save to localStorage (in real app, this would be sent to server)
+            localStorage.setItem('paymentSettings', JSON.stringify(settings));
+            
+            // Show success message
+            const successMsg = document.getElementById('paymentSuccess');
+            successMsg.style.display = 'block';
+            setTimeout(() => {
+                successMsg.style.display = 'none';
+            }, 3000);
+        }
+        
+        function saveSecuritySettings() {
+            const settings = {
+                sessionTimeout: document.getElementById('sessionTimeout').value,
+                autoApproveUPI: document.getElementById('autoApproveUPI').checked,
+                autoApproveCard: document.getElementById('autoApproveCard').checked,
+                autoApproveWallet: document.getElementById('autoApproveWallet').checked
+            };
+            
+            localStorage.setItem('securitySettings', JSON.stringify(settings));
+            
+            const successMsg = document.getElementById('securitySuccess');
+            successMsg.style.display = 'block';
+            setTimeout(() => {
+                successMsg.style.display = 'none';
+            }, 3000);
+        }
+        
+        function saveNotificationSettings() {
+            const settings = {
+                notificationEmail: document.getElementById('notificationEmail').value,
+                newTransactionNotif: document.getElementById('newTransactionNotif').checked,
+                failedTransactionNotif: document.getElementById('failedTransactionNotif').checked,
+                dailyReportNotif: document.getElementById('dailyReportNotif').checked
+            };
+            
+            localStorage.setItem('notificationSettings', JSON.stringify(settings));
+            
+            const successMsg = document.getElementById('notificationSuccess');
+            successMsg.style.display = 'block';
+            setTimeout(() => {
+                successMsg.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Load saved settings on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load payment settings
+            const paymentSettings = JSON.parse(localStorage.getItem('paymentSettings') || '{}');
+            if (paymentSettings.merchantName) {
+                document.getElementById('merchantName').value = paymentSettings.merchantName;
+                document.getElementById('upiId').value = paymentSettings.upiId || 'merchant@paytm';
+                document.getElementById('minAmount').value = paymentSettings.minAmount || '10';
+                document.getElementById('maxAmount').value = paymentSettings.maxAmount || '100000';
+                document.getElementById('upiEnabled').checked = paymentSettings.upiEnabled !== false;
+                document.getElementById('cardEnabled').checked = paymentSettings.cardEnabled !== false;
+                document.getElementById('walletEnabled').checked = paymentSettings.walletEnabled !== false;
+                document.getElementById('codEnabled').checked = paymentSettings.codEnabled !== false;
+            }
+            
+            // Load security settings
+            const securitySettings = JSON.parse(localStorage.getItem('securitySettings') || '{}');
+            if (securitySettings.sessionTimeout) {
+                document.getElementById('sessionTimeout').value = securitySettings.sessionTimeout;
+                document.getElementById('autoApproveUPI').checked = securitySettings.autoApproveUPI || false;
+                document.getElementById('autoApproveCard').checked = securitySettings.autoApproveCard || false;
+                document.getElementById('autoApproveWallet').checked = securitySettings.autoApproveWallet || false;
+            }
+            
+            // Load notification settings
+            const notificationSettings = JSON.parse(localStorage.getItem('notificationSettings') || '{}');
+            if (notificationSettings.notificationEmail) {
+                document.getElementById('notificationEmail').value = notificationSettings.notificationEmail;
+                document.getElementById('newTransactionNotif').checked = notificationSettings.newTransactionNotif !== false;
+                document.getElementById('failedTransactionNotif').checked = notificationSettings.failedTransactionNotif !== false;
+                document.getElementById('dailyReportNotif').checked = notificationSettings.dailyReportNotif !== false;
+            }
+        });
+    </script>
+</body>
+</html>

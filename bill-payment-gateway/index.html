@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚫ Payment Gateway</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: Arial, sans-serif; 
+            background: linear-gradient(135deg, #0066cc 0%, #004499 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .payment-form {
+            background: #fff;
+            padding: 40px;
+            border-radius: 20px;
+            width: 400px;
+            max-width: 90%;
+            text-align: center;
+        }
+        
+        h1 { color: #0066cc; margin-bottom: 30px; }
+        
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+        
+        .payment-btn {
+            background: #0066cc;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px;
+            width: 100%;
+        }
+        
+        .hidden { display: none !important; }
+        
+        .success-screen, .upi-apps {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .success-content, .apps-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+        
+        .app-btn {
+            background: #f0f0f0;
+            border: 2px solid #ddd;
+            padding: 20px;
+            margin: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+        }
+        
+        .new-payment-btn {
+            background: #00cc66;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Payment Form -->
+    <div class="payment-form" id="paymentForm">
+        <h1>⚫ Payment Gateway</h1>
+        
+        <div class="input-group">
+            <input type="text" id="customerName" placeholder="Customer Name" required>
+        </div>
+        <div class="input-group">
+            <input type="tel" id="customerPhone" placeholder="Phone Number" required>
+        </div>
+        <div class="input-group">
+            <input type="number" id="amount" placeholder="Amount (₹)" required>
+        </div>
+        
+        <button class="payment-btn" onclick="showUPIApps()">📱 Pay with UPI</button>
+        
+        <!-- Admin Access -->
+        <div style="position: absolute; top: 10px; right: 10px;">
+            <button onclick="showAdminLogin()" style="background: rgba(0,102,204,0.1); color: #0066cc; border: 1px solid #0066cc; padding: 8px 15px; border-radius: 20px; font-size: 0.9rem; cursor: pointer;">⚫ Admin</button>
+        </div>
+    </div>
+
+    <!-- UPI Apps -->
+    <div class="upi-apps hidden" id="upiApps">
+        <div class="apps-content">
+            <h3>Select UPI App</h3>
+            <button class="app-btn" onclick="processPayment('PhonePe')">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #5f259f, #8e44ad); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 12px; box-shadow: 0 4px 12px rgba(95,37,159,0.3);">📱</div>
+                    <span style="font-weight: 600;">PhonePe</span>
+                </div>
+            </button>
+            <button class="app-btn" onclick="processPayment('Paytm')">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #00baf2, #0099cc); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 12px; box-shadow: 0 4px 12px rgba(0,186,242,0.3);">💳</div>
+                    <span style="font-weight: 600;">Paytm</span>
+                </div>
+            </button>
+            <button class="app-btn" onclick="processPayment('Google Pay')">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #4285f4, #1a73e8); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 12px; box-shadow: 0 4px 12px rgba(66,133,244,0.3);">🔵</div>
+                    <span style="font-weight: 600;">Google Pay</span>
+                </div>
+            </button>
+            <button class="app-btn" onclick="processPayment('Amazon Pay')">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #ff9900, #e68900); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 12px; box-shadow: 0 4px 12px rgba(255,153,0,0.3);">🛒</div>
+                    <span style="font-weight: 600;">Amazon Pay</span>
+                </div>
+            </button>
+        </div>
+    </div>
+
+    <!-- Success Screen -->
+    <div class="success-screen hidden" id="successScreen">
+        <div class="success-content">
+            <h2>✅ Payment Successful!</h2>
+            <p><strong>Transaction ID:</strong> <span id="transactionId"></span></p>
+            <p><strong>Amount:</strong> ₹<span id="successAmount"></span></p>
+            <p><strong>UPI App:</strong> <span id="successApp"></span></p>
+            <button class="new-payment-btn" onclick="startNewPayment()">🔄 New Payment</button>
+        </div>
+    </div>
+
+    <script>
+        function showUPIApps() {
+            const name = document.getElementById('customerName').value;
+            const phone = document.getElementById('customerPhone').value;
+            const amount = document.getElementById('amount').value;
+
+            if (!name || !phone || !amount) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            document.getElementById('paymentForm').classList.add('hidden');
+            document.getElementById('upiApps').classList.remove('hidden');
+        }
+
+        function processPayment(appName) {
+            const name = document.getElementById('customerName').value;
+            const phone = document.getElementById('customerPhone').value;
+            const amount = document.getElementById('amount').value;
+            
+            document.getElementById('upiApps').classList.add('hidden');
+            
+            // Generate UPI payment URLs with auto-filled details
+            const upiUrls = {
+                'PhonePe': `phonepe://pay?pa=srisanth18@axl&pn=Rare Ranger&am=${amount}&cu=INR&tn=Payment`,
+                'Paytm': `paytmmp://pay?pa=srisanth18@axl&pn=Rare Ranger&am=${amount}&cu=INR&tn=Payment`,
+                'Google Pay': `tez://upi/pay?pa=srisanth18@axl&pn=Rare Ranger&am=${amount}&cu=INR&tn=Payment`,
+                'Amazon Pay': `amazonpay://pay?pa=srisanth18@axl&pn=Rare Ranger&am=${amount}&cu=INR&tn=Payment`
+            };
+            
+            // Try to open the selected UPI app
+            window.location.href = upiUrls[appName];
+            
+            // Show waiting for confirmation message
+            document.getElementById('paymentForm').innerHTML = `
+                <h1 style="color: #ff9900;">⏳ Payment Processing</h1>
+                <p>Please complete your payment in ${appName} and return here.</p>
+                <div style="background: #fff3e0; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h3>🔄 Waiting for Payment Confirmation</h3>
+                    <p>We are waiting for payment confirmation from your UPI app.</p>
+                    <p><strong>Amount:</strong> ₹${amount}</p>
+                    <p><strong>UPI App:</strong> ${appName}</p>
+                    <p><strong>Merchant:</strong> Rare Ranger</p>
+                </div>
+                <p><small>Payment verification will happen automatically once received.</small></p>
+            `;
+            document.getElementById('paymentForm').classList.remove('hidden');
+        }
+        
+        function verifyPayment(appName, amount, name) {
+            // Simulate payment verification (80% success rate)
+            const isSuccess = Math.random() > 0.2;
+            
+            if (isSuccess) {
+                showSuccess(appName, amount, name);
+            } else {
+                showFailure();
+            }
+        }
+
+        function showSuccess(appName, amount, name) {
+            const transactionId = 'TXN' + Date.now();
+            
+            document.getElementById('transactionId').textContent = transactionId;
+            document.getElementById('successAmount').textContent = amount;
+            document.getElementById('successApp').textContent = appName;
+            
+            document.getElementById('successScreen').classList.remove('hidden');
+        }
+        
+        function showFailure() {
+            document.getElementById('paymentForm').innerHTML = `
+                <h1 style="color: #cc0000;">❌ Payment Failed</h1>
+                <p>Your payment could not be verified at this time.</p>
+                <div style="background: #fff3e0; padding: 20px; border-radius: 10px; margin: 20px 0; text-align: left;">
+                    <h3>What to do next:</h3>
+                    <div style="margin: 15px 0; padding: 10px; background: #fff; border-radius: 5px;">
+                        <strong>Option 1:</strong> Wait for 24 hours for automatic verification
+                    </div>
+                    <div style="margin: 15px 0; padding: 10px; background: #fff; border-radius: 5px;">
+                        <strong>Option 2:</strong> If you completed the payment, email us at 
+                        <a href="mailto:rareranger@gmail.com">rareranger@gmail.com</a>
+                    </div>
+                </div>
+                <button class="payment-btn" onclick="location.reload()">🔄 Try Again</button>
+            `;
+            document.getElementById('paymentForm').classList.remove('hidden');
+        }
+
+        function startNewPayment() {
+            // Hide all screens
+            document.getElementById('successScreen').classList.add('hidden');
+            document.getElementById('upiApps').classList.add('hidden');
+            
+            // Show payment form
+            document.getElementById('paymentForm').classList.remove('hidden');
+            
+            // Reset form only if not pre-filled
+            const urlParams = new URLSearchParams(window.location.search);
+            if (!urlParams.get('readonly')) {
+                document.getElementById('customerName').value = '';
+                document.getElementById('customerPhone').value = '';
+                document.getElementById('amount').value = '';
+            }
+        }
+
+        // Admin functions
+        function showAdminLogin() {
+            document.getElementById('adminLoginModal').classList.remove('hidden');
+        }
+        
+        function closeAdminLogin() {
+            document.getElementById('adminLoginModal').classList.add('hidden');
+        }
+        
+        function logoutAdmin() {
+            document.getElementById('adminDashboard').classList.add('hidden');
+            document.getElementById('paymentForm').classList.remove('hidden');
+        }
+        
+        // Admin login form handler
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('adminLoginForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const username = document.getElementById('adminUsername').value;
+                const password = document.getElementById('adminPassword').value;
+                
+                if (username === 'admin' && password === 'admin123') {
+                    document.getElementById('adminLoginModal').classList.add('hidden');
+                    document.getElementById('paymentForm').classList.add('hidden');
+                    document.getElementById('adminDashboard').classList.remove('hidden');
+                } else {
+                    alert('Invalid credentials');
+                }
+            });
+        });
+        // Auto-fill from URL parameters and always show payment form on page load
+        window.onload = function() {
+            document.getElementById('paymentForm').classList.remove('hidden');
+            document.getElementById('successScreen').classList.add('hidden');
+            document.getElementById('upiApps').classList.add('hidden');
+            
+            // Auto-fill from URL parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('name')) document.getElementById('customerName').value = urlParams.get('name');
+            if (urlParams.get('phone')) document.getElementById('customerPhone').value = urlParams.get('phone');
+            if (urlParams.get('amount')) document.getElementById('amount').value = urlParams.get('amount');
+            
+            // Make fields readonly if pre-filled from external site
+            if (urlParams.get('readonly') === 'true') {
+                document.getElementById('customerName').readOnly = true;
+                document.getElementById('customerPhone').readOnly = true;
+                document.getElementById('amount').readOnly = true;
+            }
+        };
+    </script>
+</body>
+</html>

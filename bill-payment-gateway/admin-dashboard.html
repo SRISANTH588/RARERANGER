@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚫ Admin Dashboard - Rare Ranger Pay</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .auth-guard {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0066cc 0%, #004499 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            color: #fff;
+            font-size: 1.5rem;
+        }
+        
+        .dashboard-wrapper {
+            display: none;
+        }
+        
+        .dashboard-wrapper.authenticated {
+            display: block;
+        }
+        
+        .admin-header {
+            background: linear-gradient(135deg, #0066cc 0%, #004499 100%);
+            color: #fff;
+            padding: 20px 0;
+            box-shadow: 0 4px 20px rgba(0,102,204,0.3);
+        }
+        
+        .admin-nav {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 40px;
+        }
+        
+        .admin-logo {
+            font-size: 2rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+        }
+        
+        .admin-user {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,255,255,0.1);
+            padding: 10px 20px;
+            border-radius: 25px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+            border: 2px solid rgba(255,255,255,0.3);
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+        
+        .dashboard-main {
+            background: #f8fbff;
+            min-height: calc(100vh - 80px);
+            padding: 40px 0;
+        }
+        
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+        
+        .dashboard-title {
+            font-size: 3rem;
+            font-weight: 900;
+            color: #0066cc;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+        
+        .dashboard-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,102,204,0.1);
+            border: 2px solid #e6f3ff;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 50px rgba(0,102,204,0.2);
+            border-color: #0066cc;
+        }
+        
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #0066cc;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        
+        .card-description {
+            color: #666;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #0066cc 0%, #004499 100%);
+            color: #fff;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,102,204,0.3);
+        }
+        
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+            display: block;
+        }
+        
+        .stat-label {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+    <script src="auth.js"></script>
+    <!-- Authentication Guard -->
+    <div class="auth-guard" id="authGuard">
+        <div style="text-align: center;">
+            <div style="font-size: 4rem; margin-bottom: 20px;">🔐</div>
+            <p>Checking authentication...</p>
+        </div>
+    </div>
+    
+    <!-- Dashboard Content -->
+    <div class="dashboard-wrapper" id="dashboardWrapper">
+        <header class="admin-header">
+            <nav class="admin-nav">
+                <div class="admin-logo">⚫ Admin Dashboard</div>
+                <div class="admin-user">
+                    <div class="user-info">
+                        <span>👤</span>
+                        <span id="adminUsername">Admin</span>
+                        <span>•</span>
+                        <span id="loginTime">Just now</span>
+                    </div>
+                    <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+                </div>
+            </nav>
+        </header>
+        
+        <main class="dashboard-main">
+            <div class="dashboard-container">
+                <h1 class="dashboard-title">Control Panel</h1>
+                
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-number" id="totalRevenue">₹0</span>
+                        <span class="stat-label">Total Revenue</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number" id="totalTransactions">0</span>
+                        <span class="stat-label">Transactions</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number" id="pendingOrders">0</span>
+                        <span class="stat-label">Pending Orders</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number" id="totalCommission">₹0</span>
+                        <span class="stat-label">Commission</span>
+                    </div>
+                </div>
+                
+                <!-- Dashboard Cards -->
+                <div class="dashboard-grid">
+                    <div class="dashboard-card" onclick="openPendingOrders()">
+                        <span class="card-icon">⏳</span>
+                        <h3 class="card-title">Pending Orders</h3>
+                        <p class="card-description">Review and approve customer payments waiting for confirmation</p>
+                    </div>
+                    
+                    <div class="dashboard-card" onclick="openBankSettings()">
+                        <span class="card-icon">🏦</span>
+                        <h3 class="card-title">Bank Settings</h3>
+                        <p class="card-description">Manage your bank account, UPI ID, and card details for payments</p>
+                    </div>
+                    
+                    <div class="dashboard-card" onclick="openWebsiteSettings()">
+                        <span class="card-icon">🌐</span>
+                        <h3 class="card-title">Website Settings</h3>
+                        <p class="card-description">Customize website content, company info, and payment methods</p>
+                    </div>
+                    
+                    <div class="dashboard-card" onclick="openTransactions()">
+                        <span class="card-icon">📊</span>
+                        <h3 class="card-title">Transactions</h3>
+                        <p class="card-description">View all completed transactions and payment history</p>
+                    </div>
+                    
+                    <div class="dashboard-card" onclick="exportData()">
+                        <span class="card-icon">📤</span>
+                        <h3 class="card-title">Export Data</h3>
+                        <p class="card-description">Download transaction reports and backup your data</p>
+                    </div>
+                    
+                    <div class="dashboard-card" onclick="openMainWebsite()">
+                        <span class="card-icon">🌍</span>
+                        <h3 class="card-title">Main Website</h3>
+                        <p class="card-description">Go back to the main payment gateway website</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Include existing modals -->
+    <div id="bankSettingsModal" class="modal hidden">
+        <div class="modal-content">
+            <span onclick="closeBankSettings()" class="close">×</span>
+            <h2>🏦 Payment Settings</h2>
+            <!-- Bank settings content will be loaded here -->
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+    <script>
+        // Authentication check
+        function checkAuthentication() {
+            if (!requireAuth('admin-dashboard.html')) {
+                return;
+            }
+            
+            const authGuard = document.getElementById('authGuard');
+            const dashboardWrapper = document.getElementById('dashboardWrapper');
+            
+            setTimeout(() => {
+                // Load user info
+                const sessionInfo = getSessionInfo();
+                if (sessionInfo) {
+                    document.getElementById('adminUsername').textContent = sessionInfo.username;
+                    const timeAgo = getTimeAgo(sessionInfo.loginTime);
+                    document.getElementById('loginTime').textContent = timeAgo;
+                }
+                
+                // Show dashboard
+                authGuard.style.display = 'none';
+                dashboardWrapper.classList.add('authenticated');
+                
+                // Load dashboard data
+                loadDashboardData();
+            }, 1000);
+        }
+        
+        // Load dashboard data
+        function loadDashboardData() {
+            const transactions = JSON.parse(localStorage.getItem('transactions') || '[]');
+            const pendingOrders = JSON.parse(localStorage.getItem('pendingOrders') || '[]');
+            
+            const totalRevenue = transactions.reduce((sum, txn) => sum + parseFloat(txn.amount), 0);
+            const totalCommission = totalRevenue * 0.02;
+            
+            document.getElementById('totalRevenue').textContent = '₹' + totalRevenue.toLocaleString();
+            document.getElementById('totalTransactions').textContent = transactions.length;
+            document.getElementById('pendingOrders').textContent = pendingOrders.length;
+            document.getElementById('totalCommission').textContent = '₹' + totalCommission.toLocaleString();
+        }
+        
+        // Navigation functions
+        function openPendingOrders() {
+            window.location.href = 'index.html#pending-orders';
+        }
+        
+        function openBankSettings() {
+            window.location.href = 'index.html#bank-settings';
+        }
+        
+        function openWebsiteSettings() {
+            window.location.href = 'index.html#website-settings';
+        }
+        
+        function openTransactions() {
+            window.location.href = 'admin-transactions.html';
+        }
+        
+        function openMainWebsite() {
+            window.location.href = 'index.html';
+        }
+        
+        function exportData() {
+            const data = {
+                transactions: JSON.parse(localStorage.getItem('transactions') || '[]'),
+                pendingOrders: JSON.parse(localStorage.getItem('pendingOrders') || '[]'),
+                bankDetails: JSON.parse(localStorage.getItem('bankDetails') || '{}'),
+                upiDetails: JSON.parse(localStorage.getItem('upiDetails') || '{}'),
+                websiteSettings: JSON.parse(localStorage.getItem('websiteSettings') || '{}'),
+                exportDate: new Date().toISOString()
+            };
+            
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `admin-data-${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            
+            alert('📊 Data exported successfully!');
+        }
+        
+        // Logout function
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                auth.logout();
+            }
+        }
+        
+        // Helper function
+        function getTimeAgo(date) {
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMins / 60);
+            
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins}m ago`;
+            if (diffHours < 24) return `${diffHours}h ago`;
+            return date.toLocaleDateString();
+        }
+        
+        // Initialize
+        checkAuthentication();
+        
+        // Auto-refresh data every 30 seconds
+        setInterval(loadDashboardData, 30000);
+    </script>
+</body>
+</html>

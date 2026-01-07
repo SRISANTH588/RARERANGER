@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo Store - Rare Ranger Pay Integration</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', Arial, sans-serif; background: #f8f9fa; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header { text-align: center; margin-bottom: 40px; }
+        .header h1 { font-size: 2.5rem; font-weight: 900; margin-bottom: 10px; }
+        .products { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+        .product { background: #fff; border-radius: 15px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .product img { width: 100%; height: 200px; object-fit: cover; border-radius: 10px; margin-bottom: 15px; }
+        .product h3 { font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; }
+        .product p { color: #666; margin-bottom: 15px; }
+        .price { font-size: 1.8rem; font-weight: 900; color: #000; margin-bottom: 20px; }
+        .buy-btn { width: 100%; background: #0066cc; color: #fff; border: none; padding: 15px; border-radius: 10px; font-size: 1.1rem; font-weight: 700; cursor: pointer; transition: all 0.3s ease; }
+        .buy-btn:hover { background: #004499; transform: translateY(-2px); }
+        .demo-info { background: #fff3cd; border: 2px solid #ffc107; border-radius: 10px; padding: 20px; margin-bottom: 30px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛍️ Demo Store</h1>
+            <p>Powered by Rare Ranger Pay Gateway</p>
+        </div>
+
+        <div class="demo-info">
+            <h3>🎯 Payment Integration Demo</h3>
+            <p>This demo shows how Rare Ranger Pay integrates into your website:</p>
+            <ul>
+                <li>✅ Real payment processing with cards, UPI, wallets</li>
+                <li>✅ Cash on Delivery option</li>
+                <li>✅ Automatic bill generation</li>
+                <li>✅ Admin notifications for online payments</li>
+                <li>✅ Instant COD bill download</li>
+            </ul>
+        </div>
+
+        <div class="products">
+            <div class="product">
+                <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400" alt="Product 1">
+                <h3>Premium Watch</h3>
+                <p>Luxury timepiece with premium materials and craftsmanship.</p>
+                <div class="price">₹15,999</div>
+                <button class="buy-btn" onclick="buyProduct('Premium Watch', 15999, 'watch_001')">
+                    💳 Buy Now
+                </button>
+            </div>
+
+            <div class="product">
+                <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400" alt="Product 2">
+                <h3>Sports Shoes</h3>
+                <p>Comfortable running shoes for all your athletic needs.</p>
+                <div class="price">₹8,499</div>
+                <button class="buy-btn" onclick="buyProduct('Sports Shoes', 8499, 'shoes_001')">
+                    💳 Buy Now
+                </button>
+            </div>
+
+            <div class="product">
+                <img src="https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=400" alt="Product 3">
+                <h3>Wireless Headphones</h3>
+                <p>High-quality audio with noise cancellation technology.</p>
+                <div class="price">₹12,999</div>
+                <button class="buy-btn" onclick="buyProduct('Wireless Headphones', 12999, 'headphones_001')">
+                    💳 Buy Now
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Include Rare Ranger Pay -->
+    <script src="checkout.js"></script>
+    <script>
+        // Initialize Rare Ranger Pay
+        const rrpay = new RareRangerPay({
+            key: 'rrp_live_sk_1234567890abcdef_payment_gateway_v2',
+            currency: 'INR',
+            theme: {
+                color: '#0066cc',
+                backdrop_color: '#ffffff'
+            }
+        });
+
+        // Buy product function
+        function buyProduct(productName, amount, productId) {
+            const customerDetails = {
+                name: 'John Doe',
+                email: 'john@example.com',
+                phone: '+91-9876543210',
+                address: '123 Main Street, Mumbai, Maharashtra 400001',
+                id: 'cust_' + Date.now()
+            };
+
+            const options = {
+                amount: amount * 100, // Convert to paise
+                currency: 'INR',
+                name: 'Demo Store',
+                description: productName,
+                order_id: 'order_' + Date.now(),
+                customer: customerDetails,
+                payment_methods: {
+                    card: true,           // Credit/Debit Cards
+                    upi: true,           // UPI Payments
+                    cod: true            // Cash on Delivery
+                },
+                handler: function(response) {
+                    handlePaymentResponse(response, productName, amount);
+                },
+                modal: {
+                    ondismiss: function() {
+                        console.log('Payment cancelled by user');
+                    }
+                },
+                notes: {
+                    product_id: productId,
+                    product_name: productName
+                }
+            };
+
+            rrpay.open(options);
+        }
+
+        // Handle payment response
+        function handlePaymentResponse(response, productName, amount) {
+            if (response.method === 'Cash on Delivery') {
+                // COD - Generate bill immediately
+                generateCODBill(response, productName, amount);
+                showCODSuccess(response, productName, amount);
+            } else {
+                // Online payment - Add to pending orders for admin approval
+                addToPendingOrders(response, productName, amount);
+                showPaymentPending(response, productName, amount);
+            }
+        }
+        
+        // Add to pending orders
+        function addToPendingOrders(response, productName, amount) {
+            const pendingOrder = {
+                orderId: response.order_id,
+                paymentId: response.payment_id,
+                customerName: response.customer.name,
+                customerEmail: response.customer.email,
+                customerPhone: response.customer.phone,
+                customerAddress: response.customer.address,
+                amount: amount,
+                productName: productName,
+                paymentMethod: response.method,
+                timestamp: new Date().toISOString(),
+                status: 'PENDING_APPROVAL',
+                urgent: amount > 10000 // Mark as urgent if amount > 10k
+            };
+            
+            // Get existing pending orders
+            let pendingOrders = JSON.parse(localStorage.getItem('pendingOrders') || '[]');
+            pendingOrders.push(pendingOrder);
+            localStorage.setItem('pendingOrders', JSON.stringify(pendingOrders));
+            
+            // Send notification to admin
+            sendAdminNotification(response, productName, amount);
+        }
+
+        // Generate COD Bill
+        function generateCODBill(response, productName, amount) {
+            const billData = {
+                orderId: response.order_id,
+                productName: productName,
+                amount: amount,
+                method: 'Cash on Delivery',
+                customer: response.customer,
+                timestamp: new Date().toISOString(),
+                status: 'COD_PENDING'
+            };
+
+            downloadBill(billData);
+        }
+
+        // Generate Online Payment Bill
+        function generateOnlineBill(response, productName, amount) {
+            const billData = {
+                orderId: response.order_id,
+                paymentId: response.payment_id,
+                productName: productName,
+                amount: amount,
+                method: response.method,
+                customer: response.customer,
+                timestamp: new Date().toISOString(),
+                status: 'PAID'
+            };
+
+            downloadBill(billData);
+        }
+
+        // Send notification to admin
+        function sendAdminNotification(response, productName, amount) {
+            // Show browser notification
+            if (Notification.permission === 'granted') {
+                new Notification('💰 New Payment Received!', {
+                    body: `₹${amount} payment for ${productName}`,
+                    icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">💰</text></svg>'
+                });
+            }
+
+            // Simulate admin notification
+            console.log('🔔 Admin Notification:', {
+                type: 'payment_received',
+                payment_id: response.payment_id,
+                amount: amount,
+                product: productName,
+                customer: response.customer.name,
+                method: response.method,
+                timestamp: new Date().toISOString()
+            });
+
+            // In real implementation, this would send to your backend
+            alert(`🔔 Admin Notification Sent!\n\nPayment ID: ${response.payment_id}\nAmount: ₹${amount}\nProduct: ${productName}\nCustomer: ${response.customer.name}`);
+        }
+
+        // Download bill function
+        function downloadBill(billData) {
+            const billHTML = generateBillHTML(billData);
+            const blob = new Blob([billHTML], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `bill_${billData.orderId}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Generate bill HTML
+        function generateBillHTML(data) {
+            return `
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <meta charset="UTF-8">
+                <title>Payment Bill - ${data.orderId}</title>
+                <style>
+                    body { font-family: 'Inter', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: #f8f9fa; }
+                    .bill { background: #fff; border-radius: 15px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+                    .header { background: linear-gradient(135deg, #000 0%, #333 100%); color: #fff; padding: 40px 30px; text-align: center; }
+                    .header h1 { font-size: 2.5rem; margin-bottom: 10px; font-weight: 900; }
+                    .header p { opacity: 0.9; font-size: 1.1rem; }
+                    .content { padding: 40px 30px; }
+                    .row { display: flex; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid #eee; }
+                    .row:last-child { border-bottom: none; }
+                    .label { color: #666; font-weight: 600; }
+                    .value { color: #000; font-weight: 700; }
+                    .total { background: #f8f9fa; padding: 25px; margin: 25px -30px; border-top: 3px solid #000; border-bottom: 3px solid #000; }
+                    .total .row { font-size: 1.5rem; font-weight: 900; color: #000; }
+                    .status { text-align: center; padding: 20px; }
+                    .status.cod { background: #fff3cd; color: #856404; }
+                    .status.paid { background: #d4edda; color: #155724; }
+                    .footer { text-align: center; color: #666; font-size: 0.9rem; margin-top: 30px; }
+                </style>
+            </head>
+            <body>
+                <div class="bill">
+                    <div class="header">
+                        <h1>⚫ PAYMENT RECEIPT</h1>
+                        <p>Demo Store - Rare Ranger Pay</p>
+                    </div>
+                    <div class="content">
+                        <div class="row">
+                            <span class="label">Order ID:</span>
+                            <span class="value">${data.orderId}</span>
+                        </div>
+                        ${data.paymentId ? `
+                        <div class="row">
+                            <span class="label">Payment ID:</span>
+                            <span class="value">${data.paymentId}</span>
+                        </div>` : ''}
+                        <div class="row">
+                            <span class="label">Product:</span>
+                            <span class="value">${data.productName}</span>
+                        </div>
+                        <div class="row">
+                            <span class="label">Customer:</span>
+                            <span class="value">${data.customer.name}</span>
+                        </div>
+                        <div class="row">
+                            <span class="label">Email:</span>
+                            <span class="value">${data.customer.email}</span>
+                        </div>
+                        <div class="row">
+                            <span class="label">Phone:</span>
+                            <span class="value">${data.customer.phone}</span>
+                        </div>
+                        <div class="row">
+                            <span class="label">Address:</span>
+                            <span class="value">${data.customer.address}</span>
+                        </div>
+                        <div class="row">
+                            <span class="label">Payment Method:</span>
+                            <span class="value">${data.method}</span>
+                        </div>
+                        <div class="row">
+                            <span class="label">Date:</span>
+                            <span class="value">${new Date(data.timestamp).toLocaleString('en-IN')}</span>
+                        </div>
+                        
+                        <div class="total">
+                            <div class="row">
+                                <span>Total Amount:</span>
+                                <span>₹${data.amount.toLocaleString()}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="status ${data.status === 'COD_PENDING' ? 'cod' : 'paid'}">
+                            <h3>${data.status === 'COD_PENDING' ? '💵 Cash on Delivery' : '✅ Payment Successful'}</h3>
+                            <p>${data.status === 'COD_PENDING' ? 'Pay when you receive your order' : 'Your payment has been processed successfully'}</p>
+                        </div>
+                    </div>
+                    <div class="footer">
+                        <p>Thank you for shopping with Demo Store!</p>
+                        <p>Powered by Rare Ranger Pay Gateway</p>
+                    </div>
+                </div>
+            </body>
+            </html>`;
+        }
+
+        // Success messages
+        function showPaymentSuccess(response, productName, amount) {
+            alert(`✅ Payment Successful!\n\n💳 Payment ID: ${response.payment_id}\n🛍️ Product: ${productName}\n💰 Amount: ₹${amount}\n\n📧 Admin has been notified\n📄 Bill downloaded automatically`);
+        }
+        
+        function showPaymentPending(response, productName, amount) {
+            alert(`⏳ Payment Received - Pending Approval!\n\n💳 Payment ID: ${response.payment_id}\n🛍️ Product: ${productName}\n💰 Amount: ₹${amount}\n\n📧 Admin will review and approve your order\n📱 You'll be notified once approved`);
+        }
+
+        function showCODSuccess(response, productName, amount) {
+            alert(`✅ Order Placed Successfully!\n\n📦 Order ID: ${response.order_id}\n🛍️ Product: ${productName}\n💰 Amount: ₹${amount}\n💵 Payment: Cash on Delivery\n\n📄 Bill downloaded automatically`);
+        }
+
+        // Request notification permission
+        if (Notification.permission === 'default') {
+            Notification.requestPermission();
+        }
+    </script>
+</body>
+</html>
